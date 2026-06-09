@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Family Love"/>
+<meta name="theme-color" content="#FF6B35"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Family Love 💛</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+Gujarati:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --orange: #FF6B35; --orange-dark: #E55A25; --orange-light: #FFF0EA;
+  --cream: #FFFBF7; --warm-gray: #F5F0EB; --text: #1A1208;
+  --text-soft: #6B5B4E; --purple: #7C5CBF; --green: #2E9E6B; --red: #E53935;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; overflow:hidden; background:var(--cream); font-family:'Nunito',sans-serif; color:var(--text); }
+
+.screen { position:fixed; inset:0; display:flex; flex-direction:column; transition:transform .35s cubic-bezier(.4,0,.2,1), opacity .35s; }
+.screen.hidden { transform:translateX(100%);  opacity:0; pointer-events:none; }
+.screen.behind { transform:translateX(-100%); opacity:0; pointer-events:none; }
+
+/* HOME */
+#home { background:var(--cream); }
+.home-header { background:linear-gradient(145deg,#FF6B35 0%,#FF9A5C 100%); padding:56px 24px 32px; position:relative; overflow:hidden; }
+.home-header::before { content:''; position:absolute; top:-50px; right:-50px; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,0.1); }
+.home-header::after  { content:''; position:absolute; bottom:-70px; left:-40px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.07); }
+.home-title    { font-size:30px; font-weight:900; color:#fff; letter-spacing:-.5px; position:relative; }
+.home-subtitle { font-size:16px; color:rgba(255,255,255,.88); margin-top:5px; font-weight:600; position:relative; }
+.lang-btn { position:absolute; top:54px; right:20px; background:rgba(255,255,255,.22); border:1.5px solid rgba(255,255,255,.45); border-radius:50px; padding:9px 18px; color:#fff; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; backdrop-filter:blur(8px); z-index:2; }
+
+.members-grid { flex:1; overflow-y:auto; padding:20px 16px 100px; display:grid; grid-template-columns:1fr 1fr; gap:14px; -webkit-overflow-scrolling:touch; }
+.member-card { background:#fff; border-radius:28px; padding:28px 12px 22px; text-align:center; box-shadow:0 4px 24px rgba(0,0,0,.08); cursor:pointer; transition:transform .18s; border:2.5px solid transparent; animation:cardIn .4s ease both; }
+.member-card:active { transform:scale(.95); }
+@keyframes cardIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+.avatar-ring { width:96px; height:96px; border-radius:50%; border:4px solid var(--orange); margin:0 auto 14px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:900; color:#fff; }
+.avatar-ring img { width:100%; height:100%; object-fit:cover; }
+.member-name { font-size:19px; font-weight:900; }
+.member-rel  { font-size:14px; font-weight:700; color:var(--orange); }
+.tap-hint    { font-size:12px; color:#C0B0A0; margin-top:7px; font-weight:600; }
+.empty-state { grid-column:1/-1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 20px; text-align:center; }
+.empty-emoji { font-size:80px; margin-bottom:18px; }
+.empty-text  { font-size:19px; color:var(--text-soft); font-weight:700; line-height:1.5; }
+.fab { position:fixed; bottom:30px; right:22px; width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,var(--orange),#FF9A5C); box-shadow:0 8px 28px rgba(255,107,53,.45); display:flex; align-items:center; justify-content:center; font-size:34px; cursor:pointer; border:none; color:#fff; z-index:10; }
+
+/* TALK */
+#talk { background:var(--cream); }
+.talk-header { background:linear-gradient(145deg,#FF6B35 0%,#FF9A5C 100%); padding:52px 18px 22px; display:flex; align-items:center; gap:14px; }
+.back-btn { width:44px; height:44px; border-radius:50%; background:rgba(255,255,255,.22); border:none; color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.talk-hdr-avatar { width:54px; height:54px; border-radius:50%; overflow:hidden; border:2.5px solid rgba(255,255,255,.75); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:#fff; }
+.talk-hdr-avatar img { width:100%; height:100%; object-fit:cover; }
+.talk-hdr-name { font-size:19px; font-weight:900; color:#fff; }
+.talk-hdr-rel  { font-size:14px; color:rgba(255,255,255,.82); font-weight:600; }
+
+.talk-body { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 24px 32px; gap:22px; overflow:hidden; }
+
+.talk-avatar-big { width:148px; height:148px; border-radius:50%; border:5px solid var(--orange); display:flex; align-items:center; justify-content:center; font-size:60px; font-weight:900; color:#fff; overflow:hidden; flex-shrink:0; box-shadow:0 8px 32px rgba(255,107,53,.25); transition:box-shadow .3s, border-color .3s; }
+.talk-avatar-big img { width:100%; height:100%; object-fit:cover; }
+.talk-avatar-big.speaking { border-color:var(--green); animation:pulse-green 1.2s ease-in-out infinite; }
+@keyframes pulse-green { 0%,100%{box-shadow:0 0 0 8px rgba(46,158,107,.12),0 8px 32px rgba(46,158,107,.2)} 50%{box-shadow:0 0 0 22px rgba(46,158,107,.06),0 8px 32px rgba(46,158,107,.3)} }
+
+.talk-status { font-size:20px; font-weight:800; color:var(--text-soft); text-align:center; min-height:54px; line-height:1.4; padding:0 12px; }
+.talk-status.listening { color:var(--orange); }
+.talk-status.thinking  { color:var(--purple); }
+.talk-status.speaking  { color:var(--green); }
+
+.transcript-bubble { background:#fff; border-radius:20px; padding:14px 18px; font-size:16px; font-weight:600; color:var(--text-soft); box-shadow:0 3px 16px rgba(0,0,0,.07); width:100%; min-height:50px; line-height:1.5; text-align:center; border:1.5px solid #F0E8E0; display:none; }
+.transcript-bubble.visible { display:block; }
+
+.talk-btn-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
+.talk-btn { width:118px; height:118px; border-radius:50%; border:none; background:linear-gradient(145deg,var(--orange),#FF9A5C); box-shadow:0 10px 36px rgba(255,107,53,.45); display:flex; align-items:center; justify-content:center; font-size:48px; cursor:pointer; -webkit-user-select:none; user-select:none; flex-shrink:0; transition:transform .12s; }
+.talk-btn.recording { background:linear-gradient(145deg,var(--red),#FF5252); animation:record-pulse 1s ease-in-out infinite; }
+@keyframes record-pulse { 0%,100%{box-shadow:0 10px 36px rgba(229,57,53,.5)} 50%{box-shadow:0 10px 52px rgba(229,57,53,.78)} }
+.talk-btn-label { font-size:15px; font-weight:800; color:var(--text-soft); }
+
+.voice-note-btn { background:var(--warm-gray); border:1.5px solid #E0D5CC; border-radius:50px; padding:13px 24px; display:flex; align-items:center; gap:10px; cursor:pointer; font-family:inherit; font-size:15px; font-weight:700; color:var(--text-soft); }
+
+/* SETUP */
+#setup { background:var(--cream); }
+.setup-header { background:linear-gradient(145deg,#FF6B35 0%,#FF9A5C 100%); padding:52px 18px 20px; display:flex; align-items:center; gap:12px; }
+.setup-title { font-size:20px; font-weight:900; color:#fff; }
+.setup-body  { flex:1; overflow-y:auto; padding:20px 18px 50px; -webkit-overflow-scrolling:touch; }
+.photo-pick  { display:flex; flex-direction:column; align-items:center; margin-bottom:24px; }
+.photo-circle { width:116px; height:116px; border-radius:50%; border:4px solid var(--orange); overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:50px; background:var(--warm-gray); margin-bottom:12px; cursor:pointer; }
+.photo-circle img { width:100%; height:100%; object-fit:cover; }
+.pick-btn { padding:11px 24px; border-radius:50px; border:none; background:var(--orange-light); color:var(--orange); font-size:15px; font-weight:800; cursor:pointer; font-family:inherit; }
+.field-group { margin-bottom:18px; }
+.field-label { font-size:14px; font-weight:800; color:var(--text-soft); margin-bottom:7px; display:block; }
+.field-input { width:100%; padding:15px 18px; border-radius:18px; border:1.5px solid #E8DDD5; font-size:17px; font-family:inherit; background:#fff; color:var(--text); outline:none; font-weight:600; }
+.field-input:focus { border-color:var(--orange); }
+textarea.field-input { resize:none; line-height:1.5; }
+.field-hint { font-size:12px; color:#C0B0A0; margin-top:5px; font-weight:600; }
+.voice-pick-btn { width:100%; padding:15px; border-radius:18px; background:#F0EAFF; border:1.5px solid #C8B8F0; color:var(--purple); font-size:16px; font-weight:800; cursor:pointer; font-family:inherit; text-align:center; margin-bottom:6px; }
+.voice-status     { font-size:13px; font-weight:700; margin-bottom:20px; color:#C0B0A0; }
+.voice-status.ok  { color:var(--green); }
+.api-banner { background:#FFF3CD; border:1.5px solid #FFD970; border-radius:18px; padding:14px 16px; margin-bottom:20px; font-size:14px; font-weight:700; color:#856404; line-height:1.5; }
+.api-banner a { color:var(--orange); }
+.api-input { width:100%; padding:12px 16px; border-radius:12px; border:1.5px solid #FFD970; font-size:14px; font-family:inherit; background:#fff; color:var(--text); outline:none; margin-top:8px; font-weight:600; }
+.save-btn { width:100%; padding:19px; border-radius:50px; border:none; background:linear-gradient(135deg,var(--orange),#FF9A5C); color:#fff; font-size:18px; font-weight:900; cursor:pointer; font-family:inherit; margin-bottom:12px; box-shadow:0 6px 22px rgba(255,107,53,.35); }
+.delete-btn { width:100%; padding:17px; border-radius:50px; border:none; background:#FDECEA; color:#C62828; font-size:16px; font-weight:800; cursor:pointer; font-family:inherit; display:none; }
+
+.toast { position:fixed; bottom:110px; left:50%; transform:translateX(-50%) translateY(16px); background:#1A1208; color:#fff; padding:13px 26px; border-radius:50px; font-size:15px; font-weight:800; opacity:0; transition:all .3s; z-index:999; white-space:nowrap; pointer-events:none; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.guj { font-family:'Noto Sans Gujarati','Nunito',sans-serif; }
+audio { display:none; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div class="screen" id="home">
+  <div class="home-header">
+    <div class="home-title" id="homeTitle">Hello! Welcome 🙏</div>
+    <div class="home-subtitle" id="homeSubtitle">Tap a family member to talk 💛</div>
+    <button class="lang-btn" onclick="toggleLang()">ગુ / EN</button>
+  </div>
+  <div class="members-grid" id="membersGrid"></div>
+  <button class="fab" onclick="openSetup(-1)">+</button>
+</div>
+
+<!-- TALK -->
+<div class="screen hidden" id="talk">
+  <div class="talk-header">
+    <button class="back-btn" onclick="closeTalk()">←</button>
+    <div class="talk-hdr-avatar" id="talkHdrAvatar"></div>
+    <div style="flex:1;min-width:0">
+      <div class="talk-hdr-name" id="talkHdrName"></div>
+      <div class="talk-hdr-rel"  id="talkHdrRel"></div>
+    </div>
+  </div>
+  <div class="talk-body">
+    <div class="talk-avatar-big" id="talkAvatarBig"></div>
+    <div class="talk-status" id="talkStatus">Tap the button below and talk 🎤</div>
+    <div class="transcript-bubble" id="transcriptBubble"></div>
+    <div class="talk-btn-wrap">
+      <button class="talk-btn" id="talkBtn"
+        ontouchstart="startRecording(event)" ontouchend="stopRecording(event)"
+        onmousedown="startRecording(event)" onmouseup="stopRecording(event)" onmouseleave="stopRecording(event)">
+        🎤
+      </button>
+      <div class="talk-btn-label" id="talkBtnLabel">Hold to Talk</div>
+    </div>
+    <button class="voice-note-btn" id="voiceNoteBtn" onclick="playVoiceNote()" style="display:none">
+      <span>🎙️</span><span id="voiceNoteBtnLabel">Hear their voice</span>
+    </button>
+  </div>
+  <audio id="audioPlayer"></audio>
+</div>
+
+<!-- SETUP -->
+<div class="screen hidden" id="setup">
+  <div class="setup-header">
+    <button class="back-btn" onclick="closeSetup()">←</button>
+    <div class="setup-title" id="setupTitle">Add Family Member</div>
+  </div>
+  <div class="setup-body">
+    <div class="api-banner" id="apiBanner">
+      🔑 <strong>API Key needed for AI talk.</strong> Get a free key at
+      <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+      <input class="api-input" id="apiKeyInput" type="password" placeholder="sk-ant-..." oninput="saveApiKey()"/>
+    </div>
+    <div class="photo-pick">
+      <div class="photo-circle" id="photoCircle" onclick="document.getElementById('photoFile').click()">📷</div>
+      <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="handlePhoto(event)"/>
+      <button class="pick-btn" onclick="document.getElementById('photoFile').click()">📷 Choose Photo</button>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Name (English) *</label>
+      <input class="field-input" id="fName" placeholder="e.g. Priya" type="text"/>
+    </div>
+    <div class="field-group">
+      <label class="field-label guj">નામ (ગુજરાતી)</label>
+      <input class="field-input guj" id="fNameGuj" placeholder="e.g. પ્રિયા"/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Relationship (English) *</label>
+      <input class="field-input" id="fRel" placeholder="e.g. Granddaughter"/>
+    </div>
+    <div class="field-group">
+      <label class="field-label guj">સંબંધ (ગુજરાતી)</label>
+      <input class="field-input guj" id="fRelGuj" placeholder="e.g. પૌત્રી"/>
+    </div>
+    <div class="field-group">
+      <label class="field-label">How does this person talk? (for AI)</label>
+      <textarea class="field-input" id="fPersonality" rows="3"
+        placeholder="e.g. I'm warm and funny. I always ask if you ate. I call you Bapuji."></textarea>
+      <div class="field-hint">Helps the AI sound like this specific person 💡</div>
+    </div>
+    <button class="voice-pick-btn" onclick="document.getElementById('voiceFile').click()">🎙️ Choose a Voice Note (optional)</button>
+    <input type="file" id="voiceFile" accept="audio/*" style="display:none" onchange="handleVoice(event)"/>
+    <div class="voice-status" id="voiceStatus">No voice note selected</div>
+    <button class="save-btn"   onclick="saveMember()">💛 Save Family Member</button>
+    <button class="delete-btn" id="deleteBtn" onclick="deleteMember()">🗑️ Remove</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var members  = JSON.parse(localStorage.getItem('fl_members') || '[]');
+var isGuj    = localStorage.getItem('fl_lang') === 'guj';
+var apiKey   = localStorage.getItem('fl_apikey') || '';
+var editIndex = -1;
+var curMember = null;
+var convoHistory = [];
+var isRecording  = false;
+var isSpeaking   = false;
+var recognition  = null;
+var liveText     = '';
+var tmpPhoto = '', tmpVoice = '';
+var COLORS = ['#FF6B35','#7C5CBF','#2E9E6B','#E8A020','#D64F8E','#2E7BBF'];
+
+function init() {
+  if (apiKey) document.getElementById('apiKeyInput').value = apiKey;
+  updateApiBanner();
+  renderHome();
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = function(){};
+}
+
+function saveApiKey() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('fl_apikey', apiKey);
+  updateApiBanner();
+}
+function updateApiBanner() {
+  document.getElementById('apiBanner').style.display = apiKey ? 'none' : 'block';
+}
+function toggleLang() {
+  isGuj = !isGuj;
+  localStorage.setItem('fl_lang', isGuj ? 'guj' : 'en');
+  renderHome();
+}
+function t(en, guj) { return (isGuj && guj) ? guj : en; }
+
+/* ── HOME ── */
+function renderHome() {
+  document.getElementById('homeTitle').textContent    = t('Hello! Welcome 🙏','નમસ્તે! આપનું સ્વાગત છે 🙏');
+  document.getElementById('homeSubtitle').textContent = t('Tap a family member to talk 💛','પ્રિયજન સાથે વાત કરો 💛');
+  var grid = document.getElementById('membersGrid');
+  if (!members.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-emoji">👨‍👩‍👧‍👦</div><div class="empty-text">'+t("Tap '+' to add your family members","'+' દબાવો અને પ્રિયજનો ઉમેરો")+'</div></div>';
+    return;
+  }
+  grid.innerHTML = members.map(function(m, i) {
+    var name = t(m.name, m.nameGuj), rel = t(m.rel, m.relGuj);
+    var av = m.photo
+      ? '<img src="'+m.photo+'" alt="'+name+'"/>'
+      : '<span style="background:'+m.color+';width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:38px;font-weight:900;color:#fff">'+m.name[0].toUpperCase()+'</span>';
+    return '<div class="member-card" style="animation-delay:'+i*.07+'s" onclick="openTalk('+i+')" data-i="'+i+'">'
+      +'<div class="avatar-ring">'+av+'</div>'
+      +'<div class="member-name '+(isGuj&&m.nameGuj?'guj':'')+'">'+name+'</div>'
+      +'<div class="member-rel '+(isGuj&&m.relGuj?'guj':'')+'">'+rel+'</div>'
+      +'<div class="tap-hint">'+t('Tap to talk 🎤','વાત કરો 🎤')+'</div>'
+      +'</div>';
+  }).join('');
+  grid.querySelectorAll('.member-card').forEach(function(card) {
+    var timer;
+    card.addEventListener('touchstart', function() { timer = setTimeout(function(){ openSetup(+card.dataset.i); }, 700); });
+    card.addEventListener('touchend',   function() { clearTimeout(timer); });
+    card.addEventListener('touchmove',  function() { clearTimeout(timer); });
+  });
+}
+
+/* ── TALK ── */
+function openTalk(i) {
+  curMember = members[i]; convoHistory = [];
+  var name = t(curMember.name, curMember.nameGuj), rel = t(curMember.rel, curMember.relGuj);
+  document.getElementById('talkHdrName').textContent = name;
+  document.getElementById('talkHdrRel').textContent  = rel;
+  var hdrAv = document.getElementById('talkHdrAvatar');
+  hdrAv.style.background = curMember.color;
+  hdrAv.innerHTML = curMember.photo
+    ? '<img src="'+curMember.photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt=""/>'
+    : curMember.name[0].toUpperCase();
+  var bigAv = document.getElementById('talkAvatarBig');
+  bigAv.style.background = curMember.color;
+  bigAv.className = 'talk-avatar-big';
+  bigAv.innerHTML = curMember.photo
+    ? '<img src="'+curMember.photo+'" style="width:100%;height:100%;object-fit:cover;" alt=""/>'
+    : curMember.name[0].toUpperCase();
+  var vnBtn = document.getElementById('voiceNoteBtn');
+  if (curMember.voice) {
+    vnBtn.style.display = 'flex';
+    document.getElementById('voiceNoteBtnLabel').textContent = t('Hear '+name+'\'s voice', name+'નો સ્વર સાંભળો');
+  } else { vnBtn.style.display = 'none'; }
+  setStatus('idle');
+  document.getElementById('transcriptBubble').classList.remove('visible');
+  document.getElementById('transcriptBubble').textContent = '';
+  showScreen('talk');
+}
+
+function closeTalk() { stopSpeaking(); showScreen('home', true); }
+
+function setStatus(state, text) {
+  var el = document.getElementById('talkStatus');
+  var lbl = document.getElementById('talkBtnLabel');
+  var big = document.getElementById('talkAvatarBig');
+  el.className = 'talk-status';
+  big.classList.remove('speaking');
+  if (state === 'idle') {
+    el.textContent = text || t('Tap the button below and talk 🎤','નીચે બટન દબાવો અને બોલો 🎤');
+    lbl.textContent = t('Hold to Talk','દબાવો અને બોલો');
+  } else if (state === 'listening') {
+    el.className += ' listening';
+    el.textContent = text || t('Listening... 🎤','સાંભળી રહ્યો છું... 🎤');
+    lbl.textContent = t('Release to send','છોડો');
+  } else if (state === 'thinking') {
+    el.className += ' thinking';
+    el.textContent = text || t((curMember?curMember.name:'')+ ' is thinking...', (curMember?curMember.name:'')+' વિચારી રહ્યા છે...');
+    lbl.textContent = t('Please wait...','રાહ જુઓ...');
+  } else if (state === 'speaking') {
+    el.className += ' speaking';
+    el.textContent = text || t((curMember?curMember.name:'')+' is speaking... 🔊', (curMember?curMember.name:'')+' બોલી રહ્યા છે... 🔊');
+    big.classList.add('speaking');
+    lbl.textContent = t('Hold to Talk','દબાવો અને બોલો');
+  }
+}
+
+/* ── RECORDING ── */
+function startRecording(e) {
+  if (e) e.preventDefault();
+  if (isRecording || isSpeaking) { stopSpeaking(); return; }
+  liveText = '';
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    recognition = new SR();
+    recognition.lang = isGuj ? 'gu-IN' : 'en-IN';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onresult = function(ev) {
+      liveText = Array.from(ev.results).map(function(r){ return r[0].transcript; }).join('');
+    };
+    recognition.onerror = function(){};
+    try { recognition.start(); } catch(err){}
+  }
+  isRecording = true;
+  document.getElementById('talkBtn').classList.add('recording');
+  setStatus('listening');
+}
+
+function stopRecording(e) {
+  if (e) e.preventDefault();
+  if (!isRecording) return;
+  isRecording = false;
+  document.getElementById('talkBtn').classList.remove('recording');
+  if (recognition) { try { recognition.stop(); } catch(err){} recognition = null; }
+  var spoken = liveText.trim();
+  if (spoken) {
+    setStatus('thinking');
+    document.getElementById('transcriptBubble').textContent = t('You said: "'+spoken+'"','તમે કહ્યું: "'+spoken+'"');
+    document.getElementById('transcriptBubble').classList.add('visible');
+    getAIReply(spoken);
+  } else {
+    setStatus('idle', t("Didn't catch that — try again 🎤","સંભળ્યું નહીં, ફરી બોલો 🎤"));
+    setTimeout(function(){ setStatus('idle'); }, 2800);
+  }
+}
+
+/* ── AI REPLY ── */
+function getAIReply(userText) {
+  if (!apiKey) {
+    speakReply(t('Please add your API key in setup to enable talking!','Setup માં API key ઉમેરો!'));
+    return;
+  }
+  var langNote = isGuj
+    ? 'Reply ONLY in Gujarati language. Keep it warm and short.'
+    : 'Reply in warm, loving English. Keep it short and spoken naturally.';
+  var system = 'You are '+curMember.name+', a '+curMember.rel+' of an elderly grandparent.\n'
+    +(curMember.personality||'')
+    +'\nSpeak as if on a phone call. Keep replies to 1-3 sentences MAX. Be warm and loving.'
+    +'\nDo NOT use markdown, asterisks, bullet points, or any formatting — plain spoken words only.\n'+langNote;
+  convoHistory.push({ role:'user', content:userText });
+  fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'x-api-key': apiKey,
+      'anthropic-version':'2023-06-01',
+      'content-type':'application/json',
+      'anthropic-dangerous-direct-browser-calls':'true'
+    },
+    body: JSON.stringify({ model:'claude-sonnet-4-5', max_tokens:200, system:system, messages:convoHistory.slice(-8) })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data) {
+    var reply = (data.content&&data.content[0]&&data.content[0].text)
+      ? data.content[0].text.trim()
+      : t('I love you so much, we miss you!','અમે તમને ખૂબ પ્રેમ કરીએ છીએ!');
+    convoHistory.push({ role:'assistant', content:reply });
+    speakReply(reply);
+  })
+  .catch(function() {
+    setStatus('idle', t('Could not connect. Check internet 🌐','ઇન્ટરનેટ તપાસો 🌐'));
+    setTimeout(function(){ setStatus('idle'); }, 2800);
+  });
+}
+
+/* ── TEXT TO SPEECH ── */
+function speakReply(text) {
+  if (!('speechSynthesis' in window)) { setStatus('idle', text); return; }
+  stopSpeaking();
+  isSpeaking = true;
+  setStatus('speaking');
+  var utter = new SpeechSynthesisUtterance(text);
+  utter.lang   = isGuj ? 'gu-IN' : 'en-IN';
+  utter.rate   = 0.88; utter.pitch = 1.05; utter.volume = 1;
+  var voices = speechSynthesis.getVoices();
+  var pref = isGuj
+    ? voices.find(function(v){ return v.lang.startsWith('gu'); })
+    : (voices.find(function(v){ return v.lang.startsWith('en-IN'); }) || voices.find(function(v){ return v.lang.startsWith('en-GB'); }));
+  if (pref) utter.voice = pref;
+  utter.onend = function() {
+    isSpeaking = false;
+    setStatus('idle', t('Tap to talk again 🎤','ફરી બોલવા દબાવો 🎤'));
+  };
+  utter.onerror = function() { isSpeaking = false; setStatus('idle'); };
+  speechSynthesis.speak(utter);
+}
+
+function stopSpeaking() {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  isSpeaking = false;
+}
+
+function playVoiceNote() {
+  if (!curMember||!curMember.voice) return;
+  stopSpeaking();
+  var audio = document.getElementById('audioPlayer');
+  audio.src = curMember.voice;
+  audio.play().catch(function(){ showToast('Could not play audio'); });
+  setStatus('speaking', t('Hearing '+curMember.name+'\'s real voice 🎙️', curMember.name+'નો અવાજ 🎙️'));
+  audio.onended = function(){ setStatus('idle'); };
+}
+
+/* ── SETUP ── */
+function openSetup(i) {
+  editIndex = i; tmpPhoto = ''; tmpVoice = '';
+  document.getElementById('setupTitle').textContent  = i<0?'Add Family Member':'Edit Family Member';
+  document.getElementById('deleteBtn').style.display = i<0?'none':'block';
+  document.getElementById('photoFile').value = '';
+  document.getElementById('voiceFile').value = '';
+  document.getElementById('voiceStatus').className   = 'voice-status';
+  document.getElementById('voiceStatus').textContent = t('No voice note selected','Voice note નથી');
+  ['fName','fNameGuj','fRel','fRelGuj','fPersonality'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('photoCircle').innerHTML = '📷';
+  if (i>=0) {
+    var m = members[i];
+    document.getElementById('fName').value        = m.name||'';
+    document.getElementById('fNameGuj').value     = m.nameGuj||'';
+    document.getElementById('fRel').value         = m.rel||'';
+    document.getElementById('fRelGuj').value      = m.relGuj||'';
+    document.getElementById('fPersonality').value = m.personality||'';
+    if (m.photo) { tmpPhoto=m.photo; document.getElementById('photoCircle').innerHTML='<img src="'+m.photo+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>'; }
+    if (m.voice) { tmpVoice=m.voice; document.getElementById('voiceStatus').textContent='✅ Voice note selected'; document.getElementById('voiceStatus').className='voice-status ok'; }
+  }
+  document.getElementById('apiKeyInput').value = apiKey;
+  updateApiBanner();
+  showScreen('setup');
+}
+
+function closeSetup() { showScreen('home',true); renderHome(); }
+
+function handlePhoto(e) {
+  var file=e.target.files[0]; if(!file) return;
+  var r=new FileReader();
+  r.onload=function(ev){ tmpPhoto=ev.target.result; document.getElementById('photoCircle').innerHTML='<img src="'+tmpPhoto+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>'; };
+  r.readAsDataURL(file);
+}
+function handleVoice(e) {
+  var file=e.target.files[0]; if(!file) return;
+  var r=new FileReader();
+  r.onload=function(ev){ tmpVoice=ev.target.result; document.getElementById('voiceStatus').textContent='✅ Voice note selected'; document.getElementById('voiceStatus').className='voice-status ok'; };
+  r.readAsDataURL(file);
+}
+
+function saveMember() {
+  var name=document.getElementById('fName').value.trim(), rel=document.getElementById('fRel').value.trim();
+  if(!name){ showToast('Please enter a name'); return; }
+  if(!rel) { showToast('Please enter a relationship'); return; }
+  var m={ name:name, nameGuj:document.getElementById('fNameGuj').value.trim(), rel:rel, relGuj:document.getElementById('fRelGuj').value.trim(), personality:document.getElementById('fPersonality').value.trim(), photo:tmpPhoto, voice:tmpVoice, color:editIndex>=0?members[editIndex].color:COLORS[members.length%COLORS.length] };
+  if(editIndex>=0){ members[editIndex]=m; showToast('Updated '+name+' 💛'); }
+  else            { members.push(m);      showToast('Added '+name+' 💛'); }
+  localStorage.setItem('fl_members', JSON.stringify(members));
+  closeSetup();
+}
+function deleteMember() {
+  if(!confirm('Remove '+members[editIndex].name+'?')) return;
+  members.splice(editIndex,1);
+  localStorage.setItem('fl_members', JSON.stringify(members));
+  closeSetup();
+}
+
+function showScreen(id, goBack) {
+  document.querySelectorAll('.screen').forEach(function(s){
+    s.classList.remove('hidden','behind');
+    if(s.id!==id) s.classList.add(goBack?'hidden':'behind');
+  });
+}
+function showToast(msg) {
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(function(){ el.classList.remove('show'); }, 2500);
+}
+
+init();
+</script>
+</body>
+</html>
